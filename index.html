@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>冒险岛校服怪物手册助手 v1.25</title>
+<title>冒险岛校服怪物手册助手 v1.26</title>
 <style>
 :root {
   --bg: #f4f6f9;
@@ -128,7 +128,7 @@ button, input, select { font: inherit; color: inherit; }
   text-align: center;
   background: var(--surface-2);
   transition: all .15s ease;
-  cursor: pointer;
+  cursor: default;
 }
 .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
 .target-pill {
@@ -499,7 +499,7 @@ tr:last-child td { border-bottom: none; }
   <header class="topbar">
     <div class="topbar-row">
       <div class="brand">
-        <h1>冒险岛校服怪物手册助手 <span class="badge-offline">多角色版</span> <button id="btnVerBadge" class="badge-ver" type="button" title="查看版本更新日志">v1.25</button></h1>
+        <h1>冒险岛校服怪物手册助手 <span class="badge-offline">多角色版</span> <button id="btnVerBadge" class="badge-ver" type="button" title="查看版本更新日志">v1.26</button></h1>
       </div>
       <div class="top-actions">
         <button id="btnOpenGuide" class="btn btn-ghost-dark" type="button">使用说明</button>
@@ -554,7 +554,7 @@ tr:last-child td { border-bottom: none; }
   </section>
 
   <section class="card">
-    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="上传或粘贴怪物手册截图">
+    <div id="dropzone" class="dropzone" aria-label="拖拽或粘贴怪物手册截图区域">
       <div class="target-pill">当前正导入至：<span id="dropTargetChar">示例角色</span></div>
       <h2>拖入多张怪物手册截图、点击选择，或直接按 Ctrl+V 粘贴</h2>
       <p>所有识别及数据保存均在浏览器本地完成</p>
@@ -671,7 +671,7 @@ tr:last-child td { border-bottom: none; }
 <div id="verModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="verModalTitle">
   <div class="modal-box ver-modal-box">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <h3 id="verModalTitle" style="margin:0">进度快照与回滚 <span class="nav-pill" id="pillSnaps" style="vertical-align:middle">0</span> <span style="font-size:12px;color:var(--accent);font-weight:700" id="verCurrentTag">v1.25</span></h3>
+      <h3 id="verModalTitle" style="margin:0">进度快照与回滚 <span class="nav-pill" id="pillSnaps" style="vertical-align:middle">0</span> <span style="font-size:12px;color:var(--accent);font-weight:700" id="verCurrentTag">v1.26</span></h3>
       <button id="verClose" class="btn btn-sm" type="button">关闭</button>
     </div>
     <div id="vtab-snapshots" class="ver-body">
@@ -750,12 +750,15 @@ const DB = {"total_monsters":583,"town_order":["彩虹村","明珠港","黄金�
 const TAB_NAMES = DB.tabs.map(t => t.name);
 const TAB_MAP = Object.fromEntries(DB.tabs.map(t => [t.name, t]));
 const TOWN_RANK = Object.fromEntries(DB.town_order.map((t, i) => [t, i]));
-const APP_VERSION = 'v1.25';
+const APP_VERSION = 'v1.26';
 const APP_BUILD_DATE = '2026-12-19';
 const SCHEMA_VERSION = 2;
 const SNAPSHOT_KEY = 'ms_monster_book_snapshots_v1';
 const MAX_SNAPSHOTS = 15;
 const CHANGELOG = [
+  { ver: 'v1.26', date: '2026-12-19', items: [
+    '调整上传区域交互：仅点击橙色「选择截图文件」按钮时弹出文件选择窗，避免误点空白区域弹窗；拖拽图片导入仍支持整个虚线框范围'
+  ]},
   { ver: 'v1.25', date: '2026-12-19', items: [
     '修复「多角色合刷对比」点满 5/5 时因按缺卡角色数重排导致该行跳到底部（看似消失）的问题，改为按怪物等级与名称稳定排序，点加减号时行位置固定不动'
   ]},
@@ -2714,9 +2717,7 @@ function switchView(view) {
   const dz = document.getElementById('dropzone');
   const fi = document.getElementById('fileInput');
   document.getElementById('btnCloseUploadErr').addEventListener('click', () => document.getElementById('uploadErrorBox').classList.add('hidden'));
-  document.getElementById('btnPickFiles').addEventListener('click', e => { e.stopPropagation(); fi.click(); });
-  dz.addEventListener('click', () => fi.click());
-  dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+  document.getElementById('btnPickFiles').addEventListener('click', () => fi.click());
   fi.addEventListener('change', () => { if (fi.files.length) handleFiles(fi.files); fi.value = ''; });
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
